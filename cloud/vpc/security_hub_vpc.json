@@ -1,0 +1,47 @@
+{
+  "vpc_id": "vpc-04-security-hub",
+  "name": "Security-Hub-Management-VPC",
+  "cidr_block": "10.103.0.0/16",
+  "enable_dns_hostnames": true,
+  "enable_dns_support": true,
+  "subnets": [
+    {
+      "subnet_id": "subnet-sec-siem-1a",
+      "name": "sec-inspection-1a",
+      "cidr_block": "10.103.1.0/24",
+      "type": "private_inspection",
+      "availability_zone": "us-east-1a",
+      "route_table_id": "rtb-sec-siem"
+    },
+    {
+      "subnet_id": "subnet-sec-bastion-1a",
+      "name": "sec-bastion-1a",
+      "cidr_block": "10.103.10.0/24",
+      "type": "public_bastion",
+      "availability_zone": "us-east-1a",
+      "route_table_id": "rtb-sec-bastion"
+    }
+  ],
+  "route_tables": [
+    {
+      "route_table_id": "rtb-sec-bastion",
+      "routes": [
+        { "destination": "10.103.0.0/16", "target": "local" },
+        { "destination": "0.0.0.0/0", "target": "igw-sec-01" },
+        { "destination": "10.100.0.0/16", "target": "tgw-attachment-hub" },
+        { "destination": "10.101.0.0/16", "target": "tgw-attachment-hub" },
+        { "destination": "10.102.0.0/16", "target": "tgw-attachment-hub" },
+        { "destination": "172.16.0.0/16", "target": "tgw-attachment-hub" }
+      ]
+    },
+    {
+      "route_table_id": "rtb-sec-siem",
+      "routes": [
+        { "destination": "10.103.0.0/16", "target": "local" },
+        { "destination": "10.100.0.0/16", "target": "tgw-attachment-hub" },
+        { "destination": "10.101.0.0/16", "target": "tgw-attachment-hub" },
+        { "destination": "10.102.0.0/16", "target": "tgw-attachment-hub" }
+      ]
+    }
+  ]
+}

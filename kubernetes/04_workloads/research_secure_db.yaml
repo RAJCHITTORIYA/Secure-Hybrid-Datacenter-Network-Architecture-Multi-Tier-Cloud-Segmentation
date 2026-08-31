@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: research-vault-storage
+  namespace: research-workloads
+  labels:
+    app: research-vault
+    tier: data
+spec:
+  serviceName: "research-vault-service"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: research-vault
+  template:
+    metadata:
+      labels:
+        app: research-vault
+        tier: data
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10003
+        runAsGroup: 10003
+        fsGroup: 10003
+      containers:
+      - name: secure-vault-engine
+        image: ccr.university.edu/security/vault-engine:v3.1.0
+        ports:
+        - containerPort: 2049
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          limits:
+            cpu: "2"
+            memory: "4Gi"
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: research-vault-service
+  namespace: research-workloads
+spec:
+  selector:
+    app: research-vault
+  ports:
+  - protocol: TCP
+    port: 2049
+    targetPort: 2049

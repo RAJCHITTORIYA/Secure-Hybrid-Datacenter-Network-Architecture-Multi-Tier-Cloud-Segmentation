@@ -1,0 +1,52 @@
+{
+  "firewall_id": "fw-dc-edge-cisco-asa",
+  "device_name": "OnPrem-DC-Perimeter-Firewall",
+  "default_action": "DENY_AND_LOG",
+  "rules": [
+    {
+      "rule_id": 101,
+      "description": "Allow IPsec VPN ESP and IKE traffic from AWS Transit Gateway",
+      "source_cidr": "198.51.100.1/32",
+      "destination_cidr": "172.16.1.1/32",
+      "protocol": "UDP",
+      "ports": [500, 4500],
+      "action": "ALLOW"
+    },
+    {
+      "rule_id": 102,
+      "description": "Allow Teaching LMS Microservices to query Enterprise LDAP for authentication",
+      "source_cidr": "10.101.10.0/24",
+      "destination_cidr": "172.16.10.10/32",
+      "protocol": "TCP",
+      "ports": [636],
+      "action": "ALLOW"
+    },
+    {
+      "rule_id": 103,
+      "description": "Allow SecOps MFA Bastion to Datacenter Core Admin network",
+      "source_cidr": "10.103.10.0/24",
+      "destination_cidr": "172.16.10.0/24",
+      "protocol": "TCP",
+      "ports": [22, 443],
+      "action": "ALLOW"
+    },
+    {
+      "rule_id": 104,
+      "description": "Explicit Deny: Block all Student VPC traffic from accessing Datacenter network",
+      "source_cidr": "10.100.0.0/16",
+      "destination_cidr": "172.16.0.0/16",
+      "protocol": "ANY",
+      "ports": [],
+      "action": "DENY"
+    },
+    {
+      "rule_id": 105,
+      "description": "Explicit Deny: Block all direct access to Enterprise Core ERP DB from Cloud VPCs",
+      "source_cidr": "10.100.0.0/14",
+      "destination_cidr": "172.16.20.0/24",
+      "protocol": "ANY",
+      "ports": [],
+      "action": "DENY"
+    }
+  ]
+}

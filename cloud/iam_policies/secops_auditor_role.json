@@ -1,0 +1,36 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowSecOpsAuditLoggingRead",
+      "Effect": "Allow",
+      "Action": [
+        "cloudtrail:LookupEvents",
+        "cloudtrail:GetTrailStatus",
+        "logs:DescribeLogGroups",
+        "logs:DescribeLogStreams",
+        "logs:GetLogEvents",
+        "logs:FilterLogEvents",
+        "guardduty:ListFindings",
+        "guardduty:GetFindings",
+        "config:GetComplianceDetailsByConfigRule",
+        "ec2:DescribeFlowLogs",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeNetworkAcls"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyModificationsByAuditor",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:DeleteFlowLogs",
+        "cloudtrail:StopLogging",
+        "cloudtrail:DeleteTrail",
+        "logs:DeleteLogGroup",
+        "s3:DeleteObject"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

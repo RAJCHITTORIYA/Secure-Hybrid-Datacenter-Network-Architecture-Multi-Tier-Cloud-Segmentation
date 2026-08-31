@@ -1,0 +1,54 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: teaching-lms-policy
+  namespace: teaching-workloads
+spec:
+  podSelector:
+    matchLabels:
+      app: teaching-lms
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          tier: ingress-controller
+    ports:
+    - protocol: TCP
+      port: 8443
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: teaching-db
+    ports:
+    - protocol: TCP
+      port: 5432
+  - to:
+    - ipBlock:
+        cidr: 172.16.10.10/32 # On-Premises Datacenter LDAP
+    ports:
+    - protocol: TCP
+      port: 636
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: teaching-db-policy
+  namespace: teaching-workloads
+spec:
+  podSelector:
+    matchLabels:
+      app: teaching-db
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: teaching-lms
+    ports:
+    - protocol: TCP
+      port: 5432

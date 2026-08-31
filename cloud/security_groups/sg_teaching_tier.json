@@ -1,0 +1,75 @@
+{
+  "security_groups": [
+    {
+      "group_id": "sg-teaching-alb",
+      "group_name": "sg-teaching-public-alb",
+      "description": "Allows public HTTPS ingress to Faculty LMS Load Balancer",
+      "vpc_id": "vpc-02-teaching",
+      "inbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 443,
+          "to_port": 443,
+          "source": "0.0.0.0/0",
+          "description": "Public HTTPS access for faculty and enrolled students"
+        }
+      ],
+      "outbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 8443,
+          "to_port": 8443,
+          "destination_group_id": "sg-teaching-app",
+          "description": "Forward inspected LMS traffic to backend pods"
+        }
+      ]
+    },
+    {
+      "group_id": "sg-teaching-app",
+      "group_name": "sg-teaching-app-tier",
+      "description": "Allows traffic from LMS ALB and outbound to Teaching DB & DC LDAP",
+      "vpc_id": "vpc-02-teaching",
+      "inbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 8443,
+          "to_port": 8443,
+          "source_group_id": "sg-teaching-alb",
+          "description": "Accept requests from LMS ALB"
+        }
+      ],
+      "outbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 5432,
+          "to_port": 5432,
+          "destination_group_id": "sg-teaching-db",
+          "description": "Connect to Teaching PostgreSQL database"
+        },
+        {
+          "protocol": "tcp",
+          "from_port": 636,
+          "to_port": 636,
+          "destination_cidr": "172.16.10.10/32",
+          "description": "Authenticate faculty credentials against On-Premises LDAP"
+        }
+      ]
+    },
+    {
+      "group_id": "sg-teaching-db",
+      "group_name": "sg-teaching-db-tier",
+      "description": "Isolates grades and exams database, accessible only from Teaching App Tier",
+      "vpc_id": "vpc-02-teaching",
+      "inbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 5432,
+          "to_port": 5432,
+          "source_group_id": "sg-teaching-app",
+          "description": "PostgreSQL queries from Teaching App Pods"
+        }
+      ],
+      "outbound_rules": []
+    }
+  ]
+}

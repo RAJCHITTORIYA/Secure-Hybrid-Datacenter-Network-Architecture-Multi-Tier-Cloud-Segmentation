@@ -1,0 +1,75 @@
+{
+  "security_groups": [
+    {
+      "group_id": "sg-student-alb",
+      "group_name": "sg-student-public-alb",
+      "description": "Allows public HTTPS ingress to Student Application Load Balancer",
+      "vpc_id": "vpc-01-student",
+      "inbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 443,
+          "to_port": 443,
+          "source": "0.0.0.0/0",
+          "description": "Public HTTPS access"
+        }
+      ],
+      "outbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 8080,
+          "to_port": 8080,
+          "destination_group_id": "sg-student-app",
+          "description": "Forward inspected traffic to Student App Pods"
+        }
+      ]
+    },
+    {
+      "group_id": "sg-student-app",
+      "group_name": "sg-student-app-tier",
+      "description": "Allows traffic exclusively from Student ALB and restricts outbound to DB & SIEM",
+      "vpc_id": "vpc-01-student",
+      "inbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 8080,
+          "to_port": 8080,
+          "source_group_id": "sg-student-alb",
+          "description": "Allow web requests from Student ALB"
+        }
+      ],
+      "outbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 5432,
+          "to_port": 5432,
+          "destination_group_id": "sg-student-db",
+          "description": "Allow query traffic to Student PostgreSQL DB"
+        },
+        {
+          "protocol": "udp",
+          "from_port": 514,
+          "to_port": 514,
+          "destination_cidr": "10.103.1.50/32",
+          "description": "Forward audit logs to Central SIEM"
+        }
+      ]
+    },
+    {
+      "group_id": "sg-student-db",
+      "group_name": "sg-student-db-tier",
+      "description": "Strictly isolates student database, permitting ingress only from Student App Tier",
+      "vpc_id": "vpc-01-student",
+      "inbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 5432,
+          "to_port": 5432,
+          "source_group_id": "sg-student-app",
+          "description": "PostgreSQL queries from Student App Pods"
+        }
+      ],
+      "outbound_rules": []
+    }
+  ]
+}

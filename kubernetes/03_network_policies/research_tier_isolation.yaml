@@ -1,0 +1,51 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: research-compute-isolation
+  namespace: research-workloads
+spec:
+  podSelector:
+    matchLabels:
+      app: research-hpc
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          tier: security
+      podSelector:
+        matchLabels:
+          app: bastion-proxy
+    ports:
+    - protocol: TCP
+      port: 22
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: research-vault
+    ports:
+    - protocol: TCP
+      port: 2049
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: research-vault-isolation
+  namespace: research-workloads
+spec:
+  podSelector:
+    matchLabels:
+      app: research-vault
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: research-hpc
+    ports:
+    - protocol: TCP
+      port: 2049

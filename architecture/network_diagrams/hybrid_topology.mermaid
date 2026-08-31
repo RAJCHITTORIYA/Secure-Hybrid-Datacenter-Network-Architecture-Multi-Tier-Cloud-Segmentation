@@ -1,0 +1,70 @@
+flowchart TB
+    subgraph Internet_Zone ["Public Internet & Untrusted Users"]
+        ExtUsers["Remote Students & Faculty"]
+        Attacker["Potential Adversary / Scanner"]
+    end
+
+    subgraph AWS_Cloud ["AWS Public Cloud Environment (us-east-1)"]
+        WAF["AWS WAF (Layer 7 Inspection)"]
+        
+        subgraph Student_VPC ["Student Services VPC (10.100.0.0/16)"]
+            ALB_Student["Public Ingress ALB\n10.100.1.10 (HTTPS 443)"]
+            App_Student["Student Web & API Pods\n10.100.10.15 (Port 8080)"]
+            DB_Student[("Student DB (PostgreSQL)\n10.100.20.50 (Port 5432)")]
+        end
+
+        subgraph Teaching_VPC ["Teaching & LMS VPC (10.101.0.0/16)"]
+            ALB_Teaching["Public Ingress ALB\n10.101.1.10 (HTTPS 443)"]
+            App_Teaching["LMS & Grading Engine\n10.101.10.25 (Port 8443)"]
+            DB_Teaching[("Teaching DB\n10.101.20.50 (Port 5432)")]
+        end
+
+        subgraph Research_VPC ["Research VPC - Air Gapped (10.102.0.0/16)"]
+            Compute_Research["Research HPC Nodes\n10.102.10.30"]
+            DB_Research[("Confidential Research Vault\n10.102.20.100")]
+        end
+
+        subgraph Security_Hub_VPC ["Security & Monitoring Hub VPC (10.103.0.0/16)"]
+            SIEM["Central SIEM / Syslog\n10.103.1.50"]
+            Bastion["MFA Bastion Host\n10.103.10.5"]
+        end
+
+        TGW{"AWS Transit Gateway\n(TGW Policy Routing)"}
+    end
+
+    subgraph Hybrid_Interconnect ["Encrypted Hybrid Boundary"]
+        VPN[["Dual IPsec Site-to-Site VPN Tunnel\nAES-256-GCM / IKEv2 / SHA-384"]]
+    end
+
+    subgraph Private_Datacenter ["Enterprise Private Datacenter (172.16.0.0/16)"]
+        DC_FW["Datacenter Perimeter Firewall\n(Stateful Packet Inspection)"]
+        LDAP["Enterprise Identity / LDAP\n172.16.10.10 (Port 636)"]
+        ERP_Core[("Enterprise Core ERP & Registrar DB\n172.16.20.50")]
+    end
+
+    %% Allowed Traffic Flows
+    ExtUsers -->|HTTPS:443| WAF
+    WAF -->|Inspected HTTP| ALB_Student
+    WAF -->|Inspected HTTP| ALB_Teaching
+    ALB_Student -->|TCP:8080| App_Student
+    App_Student -->|TCP:5432| DB_Student
+    ALB_Teaching -->|TCP:8443| App_Teaching
+    App_Teaching -->|TCP:5432| DB_Teaching
+    
+    App_Teaching -->|LDAP Auth:636| TGW
+    TGW -->|Transit Encrypted| VPN
+    VPN -->|IPsec ESP| DC_FW
+    DC_FW -->|Authorized Auth Query| LDAP
+    
+    Compute_Research --> DB_Research
+    Bastion -.->|MFA Admin SSH:22| Compute_Research
+    Bastion -.->|MFA Admin SSH:22| App_Teaching
+
+    %% Log Forwarding
+    App_Student -.->|Syslog:514| SIEM
+    App_Teaching -.->|Syslog:514| SIEM
+
+    %% Blocked Traffic Lines
+    App_Student x-..-x|BLOCKED: No Direct Ingress| DB_Research
+    App_Student x-..-x|BLOCKED: No Route to DC Core| ERP_Core
+    App_Student x-..-x|BLOCKED: Direct DB Access Denied| DB_Student

@@ -1,0 +1,56 @@
+{
+  "vpc_id": "vpc-01-student",
+  "name": "Student-Services-VPC",
+  "cidr_block": "10.100.0.0/16",
+  "enable_dns_hostnames": true,
+  "enable_dns_support": true,
+  "subnets": [
+    {
+      "subnet_id": "subnet-stud-pub-1a",
+      "name": "student-public-alb-1a",
+      "cidr_block": "10.100.1.0/24",
+      "type": "public",
+      "availability_zone": "us-east-1a",
+      "route_table_id": "rtb-stud-pub"
+    },
+    {
+      "subnet_id": "subnet-stud-app-1a",
+      "name": "student-private-app-1a",
+      "cidr_block": "10.100.10.0/24",
+      "type": "private",
+      "availability_zone": "us-east-1a",
+      "route_table_id": "rtb-stud-priv"
+    },
+    {
+      "subnet_id": "subnet-stud-db-1a",
+      "name": "student-private-db-1a",
+      "cidr_block": "10.100.20.0/24",
+      "type": "isolated_database",
+      "availability_zone": "us-east-1a",
+      "route_table_id": "rtb-stud-db-isolated"
+    }
+  ],
+  "route_tables": [
+    {
+      "route_table_id": "rtb-stud-pub",
+      "routes": [
+        { "destination": "10.100.0.0/16", "target": "local" },
+        { "destination": "0.0.0.0/0", "target": "igw-student-01" }
+      ]
+    },
+    {
+      "route_table_id": "rtb-stud-priv",
+      "routes": [
+        { "destination": "10.100.0.0/16", "target": "local" },
+        { "destination": "0.0.0.0/0", "target": "nat-student-01" },
+        { "destination": "10.103.1.0/24", "target": "tgw-attachment-student" }
+      ]
+    },
+    {
+      "route_table_id": "rtb-stud-db-isolated",
+      "routes": [
+        { "destination": "10.100.0.0/16", "target": "local" }
+      ]
+    }
+  ]
+}

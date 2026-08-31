@@ -1,0 +1,30 @@
+{
+  "service_name": "Enterprise-LDAP-Directory",
+  "internal_ip": "172.16.10.10",
+  "base_dn": "dc=university,dc=edu",
+  "supported_auth_methods": ["LDAPS_TLS_1_3", "Kerberos_GSSAPI"],
+  "allowed_client_subnets": [
+    {
+      "subnet": "10.101.10.0/24",
+      "purpose": "Teaching LMS Faculty Auth",
+      "bind_account": "svc-teaching-lms@university.edu",
+      "access_scope": "ou=faculty,ou=staff,dc=university,dc=edu"
+    },
+    {
+      "subnet": "10.103.10.0/24",
+      "purpose": "Security Bastion Admin Auth",
+      "bind_account": "svc-bastion-auth@university.edu",
+      "access_scope": "ou=admins,dc=university,dc=edu"
+    }
+  ],
+  "blocked_client_subnets": [
+    {
+      "subnet": "10.100.0.0/16",
+      "reason": "Student workloads must use token-based claims from public IdP, no direct on-prem LDAP access permitted."
+    },
+    {
+      "subnet": "10.102.0.0/16",
+      "reason": "Research workloads operate in an isolated enclave."
+    }
+  ]
+}

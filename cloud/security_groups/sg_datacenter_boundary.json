@@ -1,0 +1,58 @@
+{
+  "security_groups": [
+    {
+      "group_id": "sg-bastion",
+      "group_name": "sg-management-mfa-bastion",
+      "description": "Secure jump host for authorized system administrators with MFA",
+      "vpc_id": "vpc-04-security-hub",
+      "inbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 22,
+          "to_port": 22,
+          "source": "203.0.113.50/32",
+          "description": "SSH access restricted to University IT Public IP"
+        }
+      ],
+      "outbound_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 22,
+          "to_port": 22,
+          "destination_cidr": "10.100.0.0/14",
+          "description": "Admin SSH to internal cloud instances"
+        },
+        {
+          "protocol": "tcp",
+          "from_port": 22,
+          "to_port": 22,
+          "destination_cidr": "172.16.10.0/24",
+          "description": "Admin SSH across VPN to on-premises servers"
+        }
+      ]
+    },
+    {
+      "group_id": "sg-siem",
+      "group_name": "sg-central-siem-collector",
+      "description": "Central log aggregation collector for all VPCs and Datacenter",
+      "vpc_id": "vpc-04-security-hub",
+      "inbound_rules": [
+        {
+          "protocol": "udp",
+          "from_port": 514,
+          "to_port": 514,
+          "source": "10.100.0.0/14",
+          "description": "Syslog from all Cloud VPCs"
+        },
+        {
+          "protocol": "tcp",
+          "from_port": 443,
+          "to_port": 443,
+          "source": "172.16.0.0/16",
+          "description": "Encrypted telemetry forwarder from On-Premises Datacenter"
+        }
+      ],
+      "outbound_rules": []
+    }
+  ]
+}

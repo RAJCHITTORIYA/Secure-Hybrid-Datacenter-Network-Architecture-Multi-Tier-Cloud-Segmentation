@@ -1,0 +1,17 @@
+Zone,VPC_Name,CIDR_Block,Subnet_Name,Subnet_CIDR,Subnet_Type,Purpose,Route_Table_Target,Security_Controls
+Public Cloud,Student VPC,10.100.0.0/16,student-public-alb-1a,10.100.1.0/24,Public,Internet-facing Application Load Balancer,igw-student (Internet Gateway),AWS WAF + SG-ALB-HTTPS (Port 443 only)
+Public Cloud,Student VPC,10.100.0.0/16,student-public-alb-1b,10.100.2.0/24,Public,Internet-facing ALB High Availability,igw-student (Internet Gateway),AWS WAF + SG-ALB-HTTPS (Port 443 only)
+Public Cloud,Student VPC,10.100.0.0/16,student-private-app-1a,10.100.10.0/24,Private,Student Web UI & API Workload Pods,nat-student-1a (NAT Gateway),SG-Student-App (Inbound from ALB only)
+Public Cloud,Student VPC,10.100.0.0/16,student-private-app-1b,10.100.11.0/24,Private,Student Web UI & API Pods HA,nat-student-1b (NAT Gateway),SG-Student-App (Inbound from ALB only)
+Public Cloud,Student VPC,10.100.0.0/16,student-private-db-1a,10.100.20.0/24,Isolated,Student Coursework & Profile DB,Local Route Only (No Internet),SG-Student-DB (Inbound from App SG on 5432 only)
+Public Cloud,Student VPC,10.100.0.0/16,student-private-db-1b,10.100.21.0/24,Isolated,Student DB Replica HA,Local Route Only (No Internet),SG-Student-DB (Inbound from App SG on 5432 only)
+Public Cloud,Teaching VPC,10.101.0.0/16,teaching-public-alb-1a,10.101.1.0/24,Public,Faculty LMS & Grading Portal ALB,igw-teaching (Internet Gateway),AWS WAF + SG-Faculty-ALB (Port 443 only)
+Public Cloud,Teaching VPC,10.101.0.0/16,teaching-private-app-1a,10.101.10.0/24,Private,LMS Microservices & Grading Engine,tgw-teaching (Transit Gateway),SG-Teaching-App (Inbound from ALB & VPN only)
+Public Cloud,Teaching VPC,10.101.0.0/16,teaching-private-db-1a,10.101.20.0/24,Isolated,Grades & Faculty Content DB,Local Route Only (No Internet),SG-Teaching-DB (Inbound from Teaching App SG on 5432)
+Public Cloud,Research VPC,10.102.0.0/16,research-compute-1a,10.102.10.0/24,Isolated,High Performance Compute & AI Pods,tgw-research (Transit Gateway only),SG-Research-Compute (Inbound Bastion SSH 22 & API)
+Public Cloud,Research VPC,10.102.0.0/16,research-data-vault-1a,10.102.20.0/24,Isolated,Confidential Research Repositories,Local Route Only (No Internet),SG-Research-DB (Inbound from HPC Compute only)
+Public Cloud,Security Hub VPC,10.103.0.0/16,sec-inspection-1a,10.103.1.0/24,Private,Central SIEM / Syslog Collectors,tgw-hub (Transit Gateway),SG-SIEM-Collector (Syslog UDP 514 / HTTPS 443)
+Public Cloud,Security Hub VPC,10.103.0.0/16,sec-bastion-1a,10.103.10.0/24,Public,MFA Jump Host / Bastion,igw-sec (Internet Gateway),SG-Bastion (Inbound SSH 22 from Admin IP with MFA)
+Private Datacenter,On-Premises DC,172.16.0.0/16,dc-perimeter-edge,172.16.1.0/24,Perimeter,IPsec VPN Gateway & Cisco ASA,vpn-tunnel-aws (IPsec Tunnel),Stateful Firewall Inspection (Drop by default)
+Private Datacenter,On-Premises DC,172.16.0.0/16,dc-identity-tier,172.16.10.0/24,Private,Central LDAP / Active Directory / Kerberos,Local + VPN Route,LDAP TCP 389/636 (Teaching App & Admins only)
+Private Datacenter,On-Premises DC,172.16.0.0/16,dc-enterprise-core-db,172.16.20.0/24,Isolated,Core University ERP & Registrar DB,Local DC Route Only,Blocked from all Student VPC routes

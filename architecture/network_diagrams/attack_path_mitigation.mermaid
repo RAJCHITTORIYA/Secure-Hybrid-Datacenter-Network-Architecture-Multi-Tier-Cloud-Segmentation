@@ -1,0 +1,43 @@
+flowchart TD
+    subgraph Attacker_Zone ["External Attacker Reconnaissance & Exploitation"]
+        Attacker["Adversary / Threat Actor"]
+        Vuln["Exploits Log4j / RCE in Student Web App"]
+    end
+
+    subgraph Initial_Compromise ["Zone 1: Student Workloads Namespace"]
+        Compromised_Pod["Compromised Container Pod\n(student-api: 10.100.10.15)\n- Non-root UID 10001\n- Read-only root FS\n- No K8s token mounted"]
+    end
+
+    subgraph Lateral_Movement_Attempts ["Lateral Movement Probing (Blast Radius Containment)"]
+        Target_Research["Attempt 1: Probe Research Enclave\n(10.102.20.100)"]
+        Target_Teaching["Attempt 2: Probe Faculty LMS & Grades\n(10.101.10.25)"]
+        Target_DC["Attempt 3: Probe On-Premises Core ERP DB\n(172.16.20.50)"]
+        Target_K8s_Admin["Attempt 4: Query K8s Cluster API\n(10.96.0.1:443)"]
+        Target_IAM_Admin["Attempt 5: Escalate IAM Policy to Admin"]
+    end
+
+    subgraph Security_Mitigations ["Active Zero-Trust Security Controls"]
+        Block_1["BLOCKED by K8s NetworkPolicy & TGW Route Isolation"]
+        Block_2["BLOCKED by Cross-VPC Security Group Rules"]
+        Block_3["BLOCKED by Datacenter Edge Firewall (Rule #104)"]
+        Block_4["BLOCKED: automountServiceAccountToken = false"]
+        Block_5["BLOCKED: IAM Policy 'DenyAdministrativeIAMActions'"]
+    end
+
+    Attacker -->|Exploitation Payload| Vuln
+    Vuln -->|Initial Footprint| Compromised_Pod
+
+    Compromised_Pod -.->|Attempt 1: TCP 2049| Target_Research
+    Target_Research ==>|Interception| Block_1
+
+    Compromised_Pod -.->|Attempt 2: TCP 8443| Target_Teaching
+    Target_Teaching ==>|Interception| Block_2
+
+    Compromised_Pod -.->|Attempt 3: TCP 5432| Target_DC
+    Target_DC ==>|Interception| Block_3
+
+    Compromised_Pod -.->|Attempt 4: API Token Abuse| Target_K8s_Admin
+    Target_K8s_Admin ==>|Interception| Block_4
+
+    Compromised_Pod -.->|Attempt 5: STS Escalation| Target_IAM_Admin
+    Target_IAM_Admin ==>|Interception| Block_5

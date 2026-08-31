@@ -1,0 +1,33 @@
+# Baseline Zero Trust: Default-Deny all Ingress and Egress for all workloads
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: student-workloads
+spec:
+  podSelector: {} # Applies to all pods in namespace
+  policyTypes:
+  - Ingress
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: teaching-workloads
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: research-workloads
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress

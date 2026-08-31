@@ -1,0 +1,53 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowStudentReadPublicCourseAssets",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::university-student-portal-assets",
+        "arn:aws:s3:::university-student-portal-assets/*"
+      ]
+    },
+    {
+      "Sid": "AllowStudentSubmitAssignments",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::university-student-submissions/uploads/${aws:username}/*"
+      ]
+    },
+    {
+      "Sid": "DenyAccessToFacultyAndResearchAssets",
+      "Effect": "Deny",
+      "Action": [
+        "s3:*",
+        "dynamodb:*",
+        "rds:*"
+      ],
+      "Resource": [
+        "arn:aws:s3:::university-faculty-records/*",
+        "arn:aws:s3:::university-confidential-research/*",
+        "arn:aws:rds:*:*:db:teaching-db*",
+        "arn:aws:rds:*:*:db:research-db*"
+      ]
+    },
+    {
+      "Sid": "DenyAdministrativeIAMActions",
+      "Effect": "Deny",
+      "Action": [
+        "iam:*",
+        "sts:AssumeRole",
+        "ec2:CreateVpc",
+        "ec2:AuthorizeSecurityGroupIngress"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

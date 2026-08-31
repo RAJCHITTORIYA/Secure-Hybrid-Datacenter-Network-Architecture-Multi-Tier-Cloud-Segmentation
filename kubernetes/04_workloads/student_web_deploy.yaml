@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: student-web-deployment
+  namespace: student-workloads
+  labels:
+    app: student-web
+    tier: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: student-web
+  template:
+    metadata:
+      labels:
+        app: student-web
+        tier: frontend
+    spec:
+      automountServiceAccountToken: false # Hardening: Disable K8s API token mount
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: student-web-ui
+        image: ccr.university.edu/security/student-web:v1.1.0
+        ports:
+        - containerPort: 8080
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          limits:
+            cpu: "250m"
+            memory: "128Mi"
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+        env:
+        - name: API_BACKEND_URL
+          value: "http://student-api.student-workloads.svc.cluster.local:8080"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: student-web
+  namespace: student-workloads
+spec:
+  selector:
+    app: student-web
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080

@@ -1,0 +1,114 @@
+# =============================================================================
+# Kubernetes NetworkPolicies: Egress for DNS & Centralized SIEM Monitoring
+# =============================================================================
+# Baseline Zero Trust: In a default-deny environment, all outbound egress is
+# blocked unless explicitly whitelisted. These policies allow workloads to:
+# 1. Resolve internal cluster DNS (CoreDNS on UDP/TCP Port 53)
+# 2. Ship audit & runtime telemetry to the central SIEM collector (UDP Port 514)
+# =============================================================================
+
+# --- Student Workloads Namespace ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: student-allow-dns
+  namespace: student-workloads
+spec:
+  podSelector: {} # Applies to all pods in student-workloads
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector: {}
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: student-allow-siem-telemetry
+  namespace: student-workloads
+spec:
+  podSelector:
+    matchLabels:
+      tier: backend # Apply to student-api pods
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 10.103.1.50/32 # Central SIEM Collector in Security Hub VPC
+    ports:
+    - protocol: UDP
+      port: 514
+---
+# --- Teaching Workloads Namespace ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: teaching-allow-dns
+  namespace: teaching-workloads
+spec:
+  podSelector: {} # Applies to all pods in teaching-workloads
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector: {}
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: teaching-allow-siem-telemetry
+  namespace: teaching-workloads
+spec:
+  podSelector:
+    matchLabels:
+      tier: backend # Apply to teaching-lms pods
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 10.103.1.50/32 # Central SIEM Collector in Security Hub VPC
+    ports:
+    - protocol: UDP
+      port: 514
+---
+# --- Research Workloads Namespace ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: research-allow-dns
+  namespace: research-workloads
+spec:
+  podSelector:
+    matchLabels:
+      app: research-hpc # Only compute nodes require cluster name resolution
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector: {}
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
